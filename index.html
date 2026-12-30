@@ -18,21 +18,24 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
   .card h2 { margin-top: 0; font-size: 1.05rem; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .type-btn { background: #0f172a; border: 1px solid #475569; color: #94a3b8; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+  .type-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
   .row { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
   .row.head { font-weight: bold; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
   input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 8px; border-radius: 5px; font-size: 0.9rem; }
   input:focus { outline: none; border-color: #38bdf8; }
   .footer-bar { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   .footer-bar input { max-width: 280px; }
-  button { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
-  button:hover { background: #0369a1; }
+  button.action { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+  button.action:hover { background: #0369a1; }
   pre { background: #0f172a; border: 1px solid #334155; padding: 14px; border-radius: 8px; max-height: 260px; overflow-y: auto; font-size: 0.85rem; color: #4ade80; margin-top: 16px; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Mitutoyo CNC Generator Parametara</h1>
-  <p class="sub">Unesite mjere s nacrta (zarez se automatski pretvara u točku)</p>
+  <p class="sub">Odaberite tip gornjeg koordinatnog elementa i unesite mjere s nacrta</p>
 
   <div class="drawing-box">
     <div class="drawing-header">
@@ -42,14 +45,29 @@
         <input type="file" accept="image/*" style="display:none" onchange="ucitajSliku(event)">
       </label>
     </div>
-    <img id="slikaNacrta" src="nacrt.png" alt="Stavite sliku nacrt.png u istu mapu ili kliknite 'Odaberi sliku nacrta'">
+    <img id="slikaNacrta" src="nacrt.png" alt="Stavite sliku nacrt.png u repozitorij ili kliknite 'Odaberi sliku nacrta'">
   </div>
   <div class="grid">
     <div class="card">
-      <h2>1. Cilindar i Konus</h2>
-      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-      <div class="row"><label>Promjer cilindra</label><input id="promjer_cilindra" value="55.1"><span></span><span></span></div>
-      <div class="row"><label>Visina cilindra</label><input id="visina_cilindra" value="10"><span></span><span></span></div>
+      <h2>1. Gornji koordinatni dio</h2>
+      <div class="type-switch">
+        <button type="button" id="btnTip1" class="type-btn" onclick="postaviTip('1')">1 - Konus (3 kruga)</button>
+        <button type="button" id="btnTip2" class="type-btn active" onclick="postaviTip('2')">2 - Cilindar</button>
+      </div>
+
+      <div id="poljaTip1" style="display:none;">
+        <div class="row head"><span>Konus (3 kruga)</span><span>Nazivno</span><span></span><span></span></div>
+        <div class="row"><label>Promjer konusa</label><input id="promjer_konusa" value="0"><span></span><span></span></div>
+        <div class="row"><label>Visina konusa 2</label><input id="visina_konusa2" value="0"><span></span><span></span></div>
+      </div>
+
+      <div id="poljaTip2">
+        <div class="row head"><span>Cilindar</span><span>Nazivno</span><span></span><span></span></div>
+        <div class="row"><label>Promjer cilindra</label><input id="promjer_cilindra" value="55.1"><span></span><span></span></div>
+        <div class="row"><label>Visina cilindra</label><input id="visina_cilindra" value="10"><span></span><span></span></div>
+      </div>
+
+      <div class="row head" style="margin-top:10px;"><span>Zajedničko</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
       <div class="row"><label>Visina konusa (0)</label><input id="ukupna_visina_konusa" value="20"><input id="tol_dk_plus" value="0"><input id="tol_dk_minus" value="0"></div>
       <div class="row"><label>Promjer dna konusa</label><input id="promjer_dna" value="25"><input id="tol_cd_plus" value="0.03"><input id="tol_cd_minus" value="0.03"></div>
     </div>
@@ -86,14 +104,24 @@
       <input id="naziv" placeholder="npr. RN_12345">
     </div>
     <div>
-      <button onclick="generiraj(false)" style="background:#334155; margin-right:8px;">Prikaži izračun</button>
-      <button onclick="generiraj(true)">Preuzmi Varijabla_*.txt</button>
+      <button type="button" class="action" onclick="generiraj(false)" style="background:#334155; margin-right:8px;">Prikaži izračun</button>
+      <button type="button" class="action" onclick="generiraj(true)">Preuzmi Varijabla_*.txt</button>
     </div>
   </div>
 
   <pre id="pregled">Ovdje će se prikazati generirani parametri za stroj...</pre>
 </div>
 <script>
+let odabirTipa = '2';
+
+function postaviTip(tip) {
+  odabirTipa = tip;
+  document.getElementById('btnTip1').classList.toggle('active', tip === '1');
+  document.getElementById('btnTip2').classList.toggle('active', tip === '2');
+  document.getElementById('poljaTip1').style.display = (tip === '1') ? 'block' : 'none';
+  document.getElementById('poljaTip2').style.display = (tip === '2') ? 'block' : 'none';
+}
+
 function ucitajSliku(event) {
   const file = event.target.files[0];
   if (file) {
@@ -118,12 +146,38 @@ function generiraj(preuzmi) {
     return;
   }
 
-  const promjer_cilindra = val('promjer_cilindra');
-  const visina_cilindra = val('visina_cilindra');
   const dk = val('ukupna_visina_konusa');
   const dkmax = val('tol_dk_plus'), dkmin = -val('tol_dk_minus');
   const cd = val('promjer_dna');
   const cdmax = val('tol_cd_plus'), cdmin = -val('tol_cd_minus');
+
+  let gornjeLinije = [];
+  let p1z = 0;
+
+  if (odabirTipa === '1') {
+    const promjer_konusa = val('promjer_konusa');
+    const visina_konusa2 = val('visina_konusa2');
+    const ch2 = promjer_konusa + 1;
+    const c1y = -(dk - visina_konusa2 - 3);
+    const c2y = c1y * 0.66;
+    const c3y = c1y * 0.33;
+    p1z = -(ch2 / 2 + 8);
+
+    gornjeLinije = [
+      `NOPC1= 11`, `CH1= ${fmt(promjer_konusa)}`, `C1X= 0`, `C1Y= ${fmt(c1y)}`, `C1Z= 0`, `SA1= 100`, `SE1= 260`,
+      `NOPC2= 11`, `CH2= ${fmt(ch2)}`, `C2X= 0`, `C2Y= ${fmt(c2y)}`, `C2Z= 0`, `SA2= 100`, `SE2= 260`,
+      `NOPC3= 11`, `CH3= ${fmt(ch2)}`, `C3X= 0`, `C3Y= ${fmt(c3y)}`, `C3Z= 0`, `SA3= 100`, `SE3= 260`
+    ];
+  } else {
+    const promjer_cilindra = val('promjer_cilindra');
+    const visina_cilindra = val('visina_cilindra');
+    const c1k = visina_cilindra - 5;
+    p1z = -(promjer_cilindra / 2 - 3);
+
+    gornjeLinije = [
+      `NOPCI1= 27`, `CH1= ${fmt(promjer_cilindra)}`, `ST= 3`, `C1X= 0`, `C1Y= 3`, `C1Z= 0`, `C1K= ${fmt(c1k)}`, `SA1= 100`, `SE1= 260`
+    ];
+  }
 
   const df = val('fazona');
   const dfmax = val('tol_df_plus'), dfmin = -val('tol_df_minus');
@@ -140,8 +194,6 @@ function generiraj(preuzmi) {
   const promjer_rav3 = val('promjer_rav3');
   const promjer_rav4 = val('promjer_rav4');
 
-  const p1z = -(promjer_cilindra / 2 - 3);
-  const c1k = visina_cilindra - 5;
   const lx = -(cd / 2 + 10);
   const ly = -(dk - 5);
   const ll = -(lx * 2);
@@ -172,7 +224,7 @@ function generiraj(preuzmi) {
   const rav4z2 = rav4z1 + 2;
 
   const linije = [
-    `NOPCI1= 27`, `CH1= ${fmt(promjer_cilindra)}`, `ST= 3`, `C1X= 0`, `C1Y= 3`, `C1Z= 0`, `C1K= ${fmt(c1k)}`, `SA1= 100`, `SE1= 260`,
+    ...gornjeLinije,
     `NOPL= 2`, `LX= ${fmt(lx)}`, `LL= ${fmt(ll)}`, `LY= ${fmt(ly)}`, `LZ= 1`, `LA= 90`,
     `P1X= 0`, `P1Y= 1`, `P1Z= ${fmt(p1z)}`, `DP1X= 90`, `DP1Y= 180`, `DP1Z= 90`,
     `CONTX= 0`, `CONTY= ${fmt(conty)}`, `CONTZ= ${fmt(contz)}`, `CONTEY= ${fmt(contey)}`, `CONTEZ= ${fmt(p1z)}`, `SKORDX= 90`, `SKORDY= 90`, `SKORDZ= 180`,
