@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mitutoyo CNC Generator</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #12161f; color: #e2e8f0; margin: 0; padding: 20px; }
+  .container { max-width: 1100px; margin: auto; }
+  h1 { color: #38bdf8; text-align: center; margin-bottom: 5px; }
+  p.sub { text-align: center; color: #94a3b8; margin-top: 0; margin-bottom: 20px; }
+  .drawing-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 18px; text-align: center; }
+  .drawing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .drawing-header h2 { margin: 0; font-size: 1.05rem; color: #38bdf8; }
+  .drawing-box img { max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; }
+  .file-label { background: #334155; color: #fff; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+  .file-label:hover { background: #475569; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+  .card h2 { margin-top: 0; font-size: 1.05rem; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
+  .row.head { font-weight: bold; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
+  input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 8px; border-radius: 5px; font-size: 0.9rem; }
+  input:focus { outline: none; border-color: #38bdf8; }
+  .footer-bar { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .footer-bar input { max-width: 280px; }
+  button { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+  button:hover { background: #0369a1; }
+  pre { background: #0f172a; border: 1px solid #334155; padding: 14px; border-radius: 8px; max-height: 260px; overflow-y: auto; font-size: 0.85rem; color: #4ade80; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Mitutoyo CNC Generator Parametara</h1>
+  <p class="sub">Unesite mjere s nacrta (zarez se automatski pretvara u točku)</p>
+
+  <div class="drawing-box">
+    <div class="drawing-header">
+      <h2>Referentni nacrt / shema mjerenja</h2>
+      <label class="file-label">
+        Odaberi sliku nacrta
+        <input type="file" accept="image/*" style="display:none" onchange="ucitajSliku(event)">
+      </label>
+    </div>
+    <img id="slikaNacrta" src="nacrt.png" alt="Stavite sliku nacrt.png u istu mapu ili kliknite 'Odaberi sliku nacrta'">
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>1. Cilindar i Konus</h2>
+      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+      <div class="row"><label>Promjer cilindra</label><input id="promjer_cilindra" value="55.1"><span></span><span></span></div>
+      <div class="row"><label>Visina cilindra</label><input id="visina_cilindra" value="10"><span></span><span></span></div>
+      <div class="row"><label>Visina konusa (0)</label><input id="ukupna_visina_konusa" value="20"><input id="tol_dk_plus" value="0"><input id="tol_dk_minus" value="0"></div>
+      <div class="row"><label>Promjer dna konusa</label><input id="promjer_dna" value="25"><input id="tol_cd_plus" value="0.03"><input id="tol_cd_minus" value="0.03"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Fazone i Vrat</h2>
+      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+      <div class="row"><label>Duljina fazone</label><input id="fazona" value="65.5"><input id="tol_df_plus" value="0.05"><input id="tol_df_minus" value="0.05"></div>
+      <div class="row"><label>Fazona 1 (Ø)</label><input id="fazona1" value="28.5"><input id="tol_ch6_plus" value="0.05"><input id="tol_ch6_minus" value="0.05"></div>
+      <div class="row"><label>Fazona 1 (udalj.)</label><input id="fazona1_y" value="7"><span></span><span></span></div>
+      <div class="row"><label>Fazona 2 (Ø)</label><input id="fazona2" value="25.5"><input id="tol_ch7_plus" value="0.05"><input id="tol_ch7_minus" value="0.05"></div>
+      <div class="row"><label>Fazona 2 (udalj.)</label><input id="fazona2_y" value="25.5"><span></span><span></span></div>
+      <div class="row"><label>Fazona 3 (Ø)</label><input id="fazona3" value="26.5"><input id="tol_ch8_plus" value="0.05"><input id="tol_ch8_minus" value="0.05"></div>
+      <div class="row"><label>Fazona 3 (udalj.)</label><input id="fazona3_y" value="44"><span></span><span></span></div>
+      <div class="row"><label>Promjer vrata</label><input id="promjer_vrata" value="25"><input id="tol_cv_plus" value="0.02"><input id="tol_cv_minus" value="0.02"></div>
+      <div class="row"><label>Ravnina na vratu</label><input id="ravnina_vrat" value="2"><span></span><span></span></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Prizma (Donji dio)</h2>
+      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+      <div class="row"><label>Ø cilindra prizme</label><input id="prizma_fi" value="62.65"><input id="tol_cp_plus" value="0.01"><input id="tol_cp_minus" value="0.02"></div>
+      <div class="row"><label>Visina 2 prizme</label><input id="visina2" value="8.75"><input id="tol_vp2_plus" value="0.01"><input id="tol_vp2_minus" value="0.01"></div>
+      <div class="row"><label>Visina 3 prizme</label><input id="visina3" value="14.28"><input id="tol_vp3_plus" value="0.02"><input id="tol_vp3_minus" value="0.02"></div>
+      <div class="row"><label>Visina 4 prizme</label><input id="visina4" value="15.85"><input id="tol_vp4_plus" value="0.04"><input id="tol_vp4_minus" value="0.04"></div>
+      <div class="row"><label>Unut. Ø ravnine 3</label><input id="promjer_rav3" value="77.8"><span></span><span></span></div>
+      <div class="row"><label>Ø ravnine 4</label><input id="promjer_rav4" value="42"><span></span><span></span></div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div>
+      <label style="font-size:0.85rem; color:#94a3b8; display:block; margin-bottom:4px;">Naziv radnog naloga:</label>
+      <input id="naziv" placeholder="npr. RN_12345">
+    </div>
+    <div>
+      <button onclick="generiraj(false)" style="background:#334155; margin-right:8px;">Prikaži izračun</button>
+      <button onclick="generiraj(true)">Preuzmi Varijabla_*.txt</button>
+    </div>
+  </div>
+
+  <pre id="pregled">Ovdje će se prikazati generirani parametri za stroj...</pre>
+</div>
+<script>
+function ucitajSliku(event) {
+  const file = event.target.files[0];
+  if (file) {
+    document.getElementById('slikaNacrta').src = URL.createObjectURL(file);
+  }
+}
+
+function val(id) {
+  let v = document.getElementById(id).value.trim().replace(',', '.');
+  let n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+function fmt(n) {
+  return Number(n.toFixed(6));
+}
+
+function generiraj(preuzmi) {
+  const naziv = document.getElementById('naziv').value.trim();
+  if (preuzmi && (!naziv || /[\\/:*?"<>|]/.test(naziv))) {
+    alert("Unesite ispravan naziv radnog naloga (bez znakova \\ / : * ? \" < > |)!");
+    return;
+  }
+
+  const promjer_cilindra = val('promjer_cilindra');
+  const visina_cilindra = val('visina_cilindra');
+  const dk = val('ukupna_visina_konusa');
+  const dkmax = val('tol_dk_plus'), dkmin = -val('tol_dk_minus');
+  const cd = val('promjer_dna');
+  const cdmax = val('tol_cd_plus'), cdmin = -val('tol_cd_minus');
+
+  const df = val('fazona');
+  const dfmax = val('tol_df_plus'), dfmin = -val('tol_df_minus');
+  const ch6 = val('fazona1'), ch6max = val('tol_ch6_plus'), ch6min = -val('tol_ch6_minus'), chf6y = val('fazona1_y');
+  const ch7 = val('fazona2'), ch7max = val('tol_ch7_plus'), ch7min = -val('tol_ch7_minus'), chf7y = val('fazona2_y');
+  const ch8 = val('fazona3'), ch8max = val('tol_ch8_plus'), ch8min = -val('tol_ch8_minus'), chf8y = val('fazona3_y');
+  const cv = val('promjer_vrata'), cvmax = val('tol_cv_plus'), cvmin = -val('tol_cv_minus');
+  const ravnina_vrat = val('ravnina_vrat');
+
+  const cp = val('prizma_fi'), cpmax = val('tol_cp_plus'), cpmin = -val('tol_cp_minus');
+  const vp2 = val('visina2'), vp2max = val('tol_vp2_plus'), vp2min = -val('tol_vp2_minus');
+  const vp3 = val('visina3'), vp3max = val('tol_vp3_plus'), vp3min = -val('tol_vp3_minus');
+  const vp4 = val('visina4'), vp4max = val('tol_vp4_plus'), vp4min = -val('tol_vp4_minus');
+  const promjer_rav3 = val('promjer_rav3');
+  const promjer_rav4 = val('promjer_rav4');
+
+  const p1z = -(promjer_cilindra / 2 - 3);
+  const c1k = visina_cilindra - 5;
+  const lx = -(cd / 2 + 10);
+  const ly = -(dk - 5);
+  const ll = -(lx * 2);
+  const conty = -(dk + 3);
+  const contz = -(cd / 2);
+  const contey = -(dk - 2);
+  const p2y = -(df + dk + 1);
+  const p2z = -(cv / 2 + 3);
+  const dcz1 = p1z + 2.5;
+  const dcz2 = p1z + 0.5;
+  const c5y = ravnina_vrat / 2;
+
+  const p3y = -(df + dk + vp4 + 1);
+  const p3z = -(cp / 2 + 6);
+  const cpy = p3y + 2.5;
+  const c9k = Math.abs(vp2 - vp3) - 3;
+
+  const dcz3 = p3z + 3.5;
+  const dcz4 = p3z + 0.5;
+  const visina_cilindra_prizme = vp3 - vp2;
+  const cily1 = p3y + (visina_cilindra_prizme / 2);
+  const cily2 = cily1 + 2.0;
+  const kony1 = p3y + visina_cilindra_prizme + 2;
+  const kony2 = kony1 + 2;
+  const rav3z1 = -(promjer_rav3 / 2) + 5;
+  const rav3z2 = rav3z1 + 7;
+  const rav4z1 = -(promjer_rav4 / 2) + 3;
+  const rav4z2 = rav4z1 + 2;
+
+  const linije = [
+    `NOPCI1= 27`, `CH1= ${fmt(promjer_cilindra)}`, `ST= 3`, `C1X= 0`, `C1Y= 3`, `C1Z= 0`, `C1K= ${fmt(c1k)}`, `SA1= 100`, `SE1= 260`,
+    `NOPL= 2`, `LX= ${fmt(lx)}`, `LL= ${fmt(ll)}`, `LY= ${fmt(ly)}`, `LZ= 1`, `LA= 90`,
+    `P1X= 0`, `P1Y= 1`, `P1Z= ${fmt(p1z)}`, `DP1X= 90`, `DP1Y= 180`, `DP1Z= 90`,
+    `CONTX= 0`, `CONTY= ${fmt(conty)}`, `CONTZ= ${fmt(contz)}`, `CONTEY= ${fmt(contey)}`, `CONTEZ= ${fmt(p1z)}`, `SKORDX= 90`, `SKORDY= 90`, `SKORDZ= 180`,
+    `DCZ1= ${fmt(dcz1)}`, `DCZ2= ${fmt(dcz2)}`,
+    `P2X= 0`, `P2Y= ${fmt(p2y)}`, `P2Z= ${fmt(p2z)}`, `DP2X= 90`, `DP2Y= 0`, `DP2Z= 90`,
+    `NOPC5= 11`, `CH5= ${fmt(cv)}`, `C5X= 0`, `C5Y= ${fmt(c5y)}`, `C5Z= 0`, `SA5= 100`, `SE5= 260`,
+    `NOPC6= 11`, `CH6= ${fmt(ch6)}`, `C6X= 0`, `C6Y= ${fmt(-chf6y)}`, `C6Z= 0`, `SA6= 100`, `SE6= 260`,
+    `NOPC7= 11`, `CH7= ${fmt(ch7)}`, `C7X= 0`, `C7Y= ${fmt(-chf7y)}`, `C7Z= 0`, `SA7= 100`, `SE7= 260`,
+    `NOPC8= 11`, `CH8= ${fmt(ch8)}`, `C8X= 0`, `C8Y= ${fmt(-chf8y)}`, `C8Z= 0`, `SA8= 100`, `SE8= 260`,
+    `P3X= 0`, `P3Y= ${fmt(p3y)}`, `P3Z= ${fmt(p3z)}`, `DP3X= 90`, `DP3Y= 0`, `DP3Z= 90`,
+    `NOPC9= 27`, `CH9= ${fmt(cp)}`, `C9K= ${fmt(c9k)}`, `C9X= 0`, `C9Y= ${fmt(cpy)}`, `C9Z= 0`, `SA9= 105`, `SE9= 255`,
+    `CONTX= 0`, `CONTY1= ${fmt(p3y)}`, `CONTZ1= ${fmt(p3z)}`, `CONTEZ1= ${fmt(p2z)}`, `SKORDX1= 90`, `SKORDY1= 0`, `SKORDZ1= 90`,
+    `DCZ3= ${fmt(dcz3)}`, `DCZ4= ${fmt(dcz4)}`, `CILY1= ${fmt(cily1)}`, `CILY2= ${fmt(cily2)}`,
+    `KONY1= ${fmt(kony1)}`, `KONY2= ${fmt(kony2)}`, `RAV3Z1= ${fmt(rav3z1)}`, `RAV3Z2= ${fmt(rav3z2)}`,
+    `RAV4Z1= ${fmt(rav4z1)}`, `RAV4Z2= ${fmt(rav4z2)}`,
+    `CD= ${fmt(cd)}`, `CDMAX= ${fmt(cdmax)}`, `CDMIN= ${fmt(cdmin)}`,
+    `CV= ${fmt(cv)}`, `CVMAX= ${fmt(cvmax)}`, `CVMIN= ${fmt(cvmin)}`,
+    `DK= ${fmt(dk)}`, `DKMAX= ${fmt(dkmax)}`, `DKMIN= ${fmt(dkmin)}`,
+    `DF= ${fmt(df)}`, `DFMAX= ${fmt(dfmax)}`, `DFMIN= ${fmt(dfmin)}`,
+    `CH6= ${fmt(ch6)}`, `CH6MAX= ${fmt(ch6max)}`, `CH6MIN= ${fmt(ch6min)}`,
+    `CH7= ${fmt(ch7)}`, `CH7MAX= ${fmt(ch7max)}`, `CH7MIN= ${fmt(ch7min)}`,
+    `CH8= ${fmt(ch8)}`, `CH8MAX= ${fmt(ch8max)}`, `CH8MIN= ${fmt(ch8min)}`,
+    `CP= ${fmt(cp)}`, `CPMAX= ${fmt(cpmax)}`, `CPMIN= ${fmt(cpmin)}`,
+    `VP2= ${fmt(vp2)}`, `VP2MAX= ${fmt(vp2max)}`, `VP2MIN= ${fmt(vp2min)}`,
+    `VP3= ${fmt(vp3)}`, `VP3MAX= ${fmt(vp3max)}`, `VP3MIN= ${fmt(vp3min)}`,
+    `VP4= ${fmt(vp4)}`, `VP4MAX= ${fmt(vp4max)}`, `VP4MIN= ${fmt(vp4min)}`
+  ];
+
+  const rezultat = linije.join('\r\n');
+  document.getElementById('pregled').textContent = rezultat;
+
+  if (preuzmi) {
+    const blob = new Blob([rezultat], { type: 'text/plain;charset=ascii' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Varijabla_${naziv}.txt`;
+    a.click();
+  }
+}
+</script>
+</body>
+</html>
