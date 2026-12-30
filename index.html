@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mitutoyo CNC Generator (S / A / B)</title>
 
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com" rel="stylesheet">
+
 
 <style>
   * { box-sizing: border-box; }
   body {
-    font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', sans-serif;
+    letter-spacing: 0.3px;
     color: #ffffff;
     margin: 0;
     padding: 14px 14px 90px 14px;
@@ -20,8 +19,14 @@
     background: linear-gradient(rgba(10, 17, 26, 0.35), rgba(10, 17, 26, 0.45)),
                 url('pozadina.png') no-repeat center center fixed;
     background-size: cover;
-    -webkit-font-smoothing: antialiased;
   }
+
+  input.num-field {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
 
   /* Efekt zamucenog stakla (Glassmorphism) */
   .top-bar, .card, .footer-bar, .drawing-box {
@@ -35,7 +40,7 @@
 
   .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 14px; }
   .brand-area { display: flex; align-items: center; gap: 12px; }
-  .brand-logo { height: 50px; width: auto; object-fit: contain; }
+  .brand-logo { height: 40px; width: auto; object-fit: contain; }
   .top-bar h1 { margin: 0; font-size: 1.2rem; color: #38bdf8; letter-spacing: 0.3px; }
   .top-bar span { color: #cbd5e1 !important; }
 
