@@ -3,116 +3,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mitutoyo CNC Generator</title>
+<title>Mitutoyo CNC</title>
 <style>
-  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #12161f; color: #e2e8f0; margin: 0; padding: 20px; }
-  .container { max-width: 1100px; margin: auto; }
-  h1 { color: #38bdf8; text-align: center; margin-bottom: 5px; }
-  p.sub { text-align: center; color: #94a3b8; margin-top: 0; margin-bottom: 20px; }
-  .drawing-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 18px; text-align: center; }
-  .drawing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .drawing-header h2 { margin: 0; font-size: 1.05rem; color: #38bdf8; }
-  .drawing-box img { max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; }
-  .file-label { background: #334155; color: #fff; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
-  .file-label:hover { background: #475569; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
-  .card h2 { margin-top: 0; font-size: 1.05rem; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; }
-  .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-  .type-btn { background: #0f172a; border: 1px solid #475569; color: #94a3b8; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
-  .type-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-  .row { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.8fr; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
-  .row.head { font-weight: bold; color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
-  input[type="text"], input:not([type]) { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 8px; border-radius: 5px; font-size: 0.9rem; }
-  input:focus { outline: none; border-color: #38bdf8; }
-  .footer-bar { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  .footer-bar input { max-width: 280px; }
-  button.action { background: #0284c7; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; }
+  .header-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .header-bar h1 { margin: 0; font-size: 1.25rem; color: #0369a1; }
+  .header-bar span { font-size: 0.85rem; color: #475569; }
+
+  /* Glavni raspored: lijevo polja, desno fiksni nacrt */
+  .main-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .main-layout { grid-template-columns: 1fr; } }
+
+  .left-panel { display: flex; flex-direction: column; gap: 12px; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+
+  .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card h2 { margin: 0 0 10px 0; font-size: 0.98rem; color: #0369a1; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+
+  .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .type-btn { background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 7px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+  .type-btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+
+  .row { display: grid; grid-template-columns: 1.55fr 1fr 0.78fr 0.78fr; gap: 5px; align-items: center; margin-bottom: 6px; font-size: 0.84rem; }
+  .row.head { font-weight: 700; color: #64748b; font-size: 0.72rem; text-transform: uppercase; margin-bottom: 4px; }
+  .row label { color: #1e293b; font-weight: 500; }
+
+  input.num-field, input.text-field {
+    width: 100%; background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a;
+    padding: 5px 7px; border-radius: 4px; font-size: 0.88rem; font-weight: 600;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  input.num-field:focus, input.text-field:focus {
+    outline: none; background: #ffffff; border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+  }
+
+  .footer-bar { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .footer-bar input.text-field { width: 220px; }
+
+  button.action { background: #0284c7; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
   button.action:hover { background: #0369a1; }
-  pre { background: #0f172a; border: 1px solid #334155; padding: 14px; border-radius: 8px; max-height: 260px; overflow-y: auto; font-size: 0.85rem; color: #4ade80; margin-top: 16px; }
+  button.secondary { background: #475569; }
+  button.secondary:hover { background: #334155; }
+
+  /* Desni panel: fiksni nacrt i pregled izlaza */
+  .right-panel { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .drawing-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .drawing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .drawing-header h2 { margin: 0; font-size: 0.98rem; color: #0369a1; }
+  .drawing-box img { max-width: 100%; max-height: 430px; border-radius: 5px; border: 1px solid #e2e8f0; background: #f8fafc; object-fit: contain; }
+  .file-label { background: #e2e8f0; color: #1e293b; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+  .file-label:hover { background: #cbd5e1; }
+
+  pre { background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 8px; max-height: 220px; overflow-y: auto; font-size: 0.82rem; color: #4ade80; margin: 0; }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>Mitutoyo CNC Generator Parametara</h1>
-  <p class="sub">Odaberite tip gornjeg koordinatnog elementa i unesite mjere s nacrta</p>
 
-  <div class="drawing-box">
-    <div class="drawing-header">
-      <h2>Referentni nacrt / shema mjerenja</h2>
-      <label class="file-label">
-        Odaberi sliku nacrta
-        <input type="file" accept="image/*" style="display:none" onchange="ucitajSliku(event)">
-      </label>
-    </div>
-    <img id="slikaNacrta" src="nacrt.png" alt="Stavite sliku nacrt.png u repozitorij ili kliknite 'Odaberi sliku nacrta'">
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h2>1. Gornji koordinatni dio</h2>
-      <div class="type-switch">
-        <button type="button" id="btnTip1" class="type-btn" onclick="postaviTip('1')">1 - Konus (3 kruga)</button>
-        <button type="button" id="btnTip2" class="type-btn active" onclick="postaviTip('2')">2 - Cilindar</button>
+<div class="header-bar">
+  <h1>Mitutoyo CNC Parametara</h1>
+  <span>Tipke <b>Tab</b> ili <b>Enter</b> prebacuju na sljedeću kućicu</span>
+</div>
+
+<div class="main-layout">
+  <!-- LIJEVI PANEL: UNOS MJERA -->
+  <div class="left-panel">
+    <div class="cards-grid">
+
+      <!-- KARTICA 1 -->
+      <div class="card">
+        <h2>1. Gornji koordinatni dio</h2>
+        <div class="type-switch">
+          <button type="button" id="btnTip1" class="type-btn" tabindex="-1" onclick="postaviTip('1')">1 - Konus (3 kruga)</button>
+          <button type="button" id="btnTip2" class="type-btn active" tabindex="-1" onclick="postaviTip('2')">2 - Cilindar</button>
+        </div>
+
+        <div id="poljaTip1" style="display:none;">
+          <div class="row head"><span>Konus (3 kruga)</span><span>Nazivno</span><span></span><span></span></div>
+          <div class="row"><label>Promjer konusa</label><input class="num-field" id="promjer_konusa" value="0"><span></span><span></span></div>
+          <div class="row"><label>Visina konusa 2</label><input class="num-field" id="visina_konusa2" value="0"><span></span><span></span></div>
+        </div>
+
+        <div id="poljaTip2">
+          <div class="row head"><span>Cilindar</span><span>Nazivno</span><span></span><span></span></div>
+          <div class="row"><label>Promjer cilindra</label><input class="num-field" id="promjer_cilindra" value="55.1"><span></span><span></span></div>
+          <div class="row"><label>Visina cilindra</label><input class="num-field" id="visina_cilindra" value="10"><span></span><span></span></div>
+        </div>
+
+        <div class="row head" style="margin-top:8px;"><span>Zajedničko</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Visina konusa (0)</label><input class="num-field" id="ukupna_visina_konusa" value="20"><input class="num-field" id="tol_dk_plus" value="0"><input class="num-field" id="tol_dk_minus" value="0"></div>
+        <div class="row"><label>Promjer dna konusa</label><input class="num-field" id="promjer_dna" value="25"><input class="num-field" id="tol_cd_plus" value="0.03"><input class="num-field" id="tol_cd_minus" value="0.03"></div>
       </div>
 
-      <div id="poljaTip1" style="display:none;">
-        <div class="row head"><span>Konus (3 kruga)</span><span>Nazivno</span><span></span><span></span></div>
-        <div class="row"><label>Promjer konusa</label><input id="promjer_konusa" value="0"><span></span><span></span></div>
-        <div class="row"><label>Visina konusa 2</label><input id="visina_konusa2" value="0"><span></span><span></span></div>
+      <!-- KARTICA 2 -->
+      <div class="card">
+        <h2>2. Fazone i Vrat</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Duljina fazone</label><input class="num-field" id="fazona" value="65.5"><input class="num-field" id="tol_df_plus" value="0.05"><input class="num-field" id="tol_df_minus" value="0.05"></div>
+        <div class="row"><label>Fazona 1 (Ø)</label><input class="num-field" id="fazona1" value="28.5"><input class="num-field" id="tol_ch6_plus" value="0.05"><input class="num-field" id="tol_ch6_minus" value="0.05"></div>
+        <div class="row"><label>Fazona 1 (udalj.)</label><input class="num-field" id="fazona1_y" value="7"><span></span><span></span></div>
+        <div class="row"><label>Fazona 2 (Ø)</label><input class="num-field" id="fazona2" value="25.5"><input class="num-field" id="tol_ch7_plus" value="0.05"><input class="num-field" id="tol_ch7_minus" value="0.05"></div>
+        <div class="row"><label>Fazona 2 (udalj.)</label><input class="num-field" id="fazona2_y" value="25.5"><span></span><span></span></div>
+        <div class="row"><label>Fazona 3 (Ø)</label><input class="num-field" id="fazona3" value="26.5"><input class="num-field" id="tol_ch8_plus" value="0.05"><input class="num-field" id="tol_ch8_minus" value="0.05"></div>
+        <div class="row"><label>Fazona 3 (udalj.)</label><input class="num-field" id="fazona3_y" value="44"><span></span><span></span></div>
+        <div class="row"><label>Promjer vrata</label><input class="num-field" id="promjer_vrata" value="25"><input class="num-field" id="tol_cv_plus" value="0.02"><input class="num-field" id="tol_cv_minus" value="0.02"></div>
+        <div class="row"><label>Ravnina na vratu</label><input class="num-field" id="ravnina_vrat" value="2"><span></span><span></span></div>
       </div>
 
-      <div id="poljaTip2">
-        <div class="row head"><span>Cilindar</span><span>Nazivno</span><span></span><span></span></div>
-        <div class="row"><label>Promjer cilindra</label><input id="promjer_cilindra" value="55.1"><span></span><span></span></div>
-        <div class="row"><label>Visina cilindra</label><input id="visina_cilindra" value="10"><span></span><span></span></div>
+      <!-- KARTICA 3 -->
+      <div class="card">
+        <h2>3. Prizma (Donji dio)</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Ø cilindra prizme</label><input class="num-field" id="prizma_fi" value="62.65"><input class="num-field" id="tol_cp_plus" value="0.01"><input class="num-field" id="tol_cp_minus" value="0.02"></div>
+        <div class="row"><label>Visina 2 prizme</label><input class="num-field" id="visina2" value="8.75"><input class="num-field" id="tol_vp2_plus" value="0.01"><input class="num-field" id="tol_vp2_minus" value="0.01"></div>
+        <div class="row"><label>Visina 3 prizme</label><input class="num-field" id="visina3" value="14.28"><input class="num-field" id="tol_vp3_plus" value="0.02"><input class="num-field" id="tol_vp3_minus" value="0.02"></div>
+        <div class="row"><label>Visina 4 prizme</label><input class="num-field" id="visina4" value="15.85"><input class="num-field" id="tol_vp4_plus" value="0.04"><input class="num-field" id="tol_vp4_minus" value="0.04"></div>
+        <div class="row"><label>Ø između konusa i ravnine 3</label><input class="num-field" id="promjer_rav3" value="77.8"><span></span><span></span></div>
+        <div class="row"><label>Ø ispod vrat  za ravninu 4</label><input class="num-field" id="promjer_rav4" value="42"><span></span><span></span></div>
       </div>
-
-      <div class="row head" style="margin-top:10px;"><span>Zajedničko</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-      <div class="row"><label>Visina konusa (0)</label><input id="ukupna_visina_konusa" value="20"><input id="tol_dk_plus" value="0"><input id="tol_dk_minus" value="0"></div>
-      <div class="row"><label>Promjer dna konusa</label><input id="promjer_dna" value="25"><input id="tol_cd_plus" value="0.03"><input id="tol_cd_minus" value="0.03"></div>
     </div>
 
-    <div class="card">
-      <h2>2. Fazone i Vrat</h2>
-      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-      <div class="row"><label>Duljina fazone</label><input id="fazona" value="65.5"><input id="tol_df_plus" value="0.05"><input id="tol_df_minus" value="0.05"></div>
-      <div class="row"><label>Fazona 1 (Ø)</label><input id="fazona1" value="28.5"><input id="tol_ch6_plus" value="0.05"><input id="tol_ch6_minus" value="0.05"></div>
-      <div class="row"><label>Fazona 1 (udalj.)</label><input id="fazona1_y" value="7"><span></span><span></span></div>
-      <div class="row"><label>Fazona 2 (Ø)</label><input id="fazona2" value="25.5"><input id="tol_ch7_plus" value="0.05"><input id="tol_ch7_minus" value="0.05"></div>
-      <div class="row"><label>Fazona 2 (udalj.)</label><input id="fazona2_y" value="25.5"><span></span><span></span></div>
-      <div class="row"><label>Fazona 3 (Ø)</label><input id="fazona3" value="26.5"><input id="tol_ch8_plus" value="0.05"><input id="tol_ch8_minus" value="0.05"></div>
-      <div class="row"><label>Fazona 3 (udalj.)</label><input id="fazona3_y" value="44"><span></span><span></span></div>
-      <div class="row"><label>Promjer vrata</label><input id="promjer_vrata" value="25"><input id="tol_cv_plus" value="0.02"><input id="tol_cv_minus" value="0.02"></div>
-      <div class="row"><label>Ravnina na vratu</label><input id="ravnina_vrat" value="2"><span></span><span></span></div>
-    </div>
-
-    <div class="card">
-      <h2>3. Prizma (Donji dio)</h2>
-      <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-      <div class="row"><label>Ø cilindra prizme</label><input id="prizma_fi" value="62.65"><input id="tol_cp_plus" value="0.01"><input id="tol_cp_minus" value="0.02"></div>
-      <div class="row"><label>Visina 2 prizme</label><input id="visina2" value="8.75"><input id="tol_vp2_plus" value="0.01"><input id="tol_vp2_minus" value="0.01"></div>
-      <div class="row"><label>Visina 3 prizme</label><input id="visina3" value="14.28"><input id="tol_vp3_plus" value="0.02"><input id="tol_vp3_minus" value="0.02"></div>
-      <div class="row"><label>Visina 4 prizme</label><input id="visina4" value="15.85"><input id="tol_vp4_plus" value="0.04"><input id="tol_vp4_minus" value="0.04"></div>
-      <div class="row"><label>Unut. Ø ravnine 3</label><input id="promjer_rav3" value="77.8"><span></span><span></span></div>
-      <div class="row"><label>Ø ravnine 4</label><input id="promjer_rav4" value="42"><span></span><span></span></div>
+    <div class="footer-bar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label style="font-size:0.86rem; font-weight:700; color:#1e293b;">Radni nalog:</label>
+        <input class="text-field" id="naziv" placeholder="npr. RN_12345">
+      </div>
+      <div>
+        <button type="button" class="action secondary" onclick="generiraj(false)" style="margin-right:6px;">Prikaži izračun</button>
+        <button type="button" class="action" onclick="generiraj(true)">Preuzmi Varijabla_*.txt</button>
+      </div>
     </div>
   </div>
 
-  <div class="footer-bar">
-    <div>
-      <label style="font-size:0.85rem; color:#94a3b8; display:block; margin-bottom:4px;">Naziv radnog naloga:</label>
-      <input id="naziv" placeholder="npr. RN_12345">
+  <!-- DESNI PANEL: FIKSNI NACRT I PREGLED -->
+  <div class="right-panel">
+    <div class="drawing-box">
+      <div class="drawing-header">
+        <h2>Referentni nacrt</h2>
+        <label class="file-label" tabindex="-1">
+          Promijeni sliku
+          <input type="file" accept="image/*" style="display:none" tabindex="-1" onchange="ucitajSliku(event)">
+        </label>
+      </div>
+      <img id="slikaNacrta" src="nacrt.png" alt="Dodajte sliku nacrt.png u repozitorij ili kliknite 'Promijeni sliku'">
     </div>
-    <div>
-      <button type="button" class="action" onclick="generiraj(false)" style="background:#334155; margin-right:8px;">Prikaži izračun</button>
-      <button type="button" class="action" onclick="generiraj(true)">Preuzmi Varijabla_*.txt</button>
-    </div>
-  </div>
 
-  <pre id="pregled">Ovdje će se prikazati generirani parametri za stroj...</pre>
+    <pre id="pregled">Ovdje će se prikazati generirani parametri za stroj...</pre>
+  </div>
 </div>
 <script>
 let odabirTipa = '2';
+
+// Automatsko oznacavanje teksta pri ulasku (Tab ili klik) + Enter prebacuje u sljedecu kucicu
+document.addEventListener('DOMContentLoaded', () => {
+  const polja = Array.from(document.querySelectorAll('input.num-field, input.text-field'));
+  polja.forEach((el) => {
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const vidljiva = polja.filter(p => p.offsetParent !== null);
+        const idx = vidljiva.indexOf(el);
+        if (idx > -1 && idx < vidljiva.length - 1) {
+          vidljiva[idx + 1].focus();
+        } else if (idx === vidljiva.length - 1) {
+          generiraj(false);
+        }
+      }
+    });
+  });
+});
 
 function postaviTip(tip) {
   odabirTipa = tip;
@@ -143,6 +204,7 @@ function generiraj(preuzmi) {
   const naziv = document.getElementById('naziv').value.trim();
   if (preuzmi && (!naziv || /[\\/:*?"<>|]/.test(naziv))) {
     alert("Unesite ispravan naziv radnog naloga (bez znakova \\ / : * ? \" < > |)!");
+    document.getElementById('naziv').focus();
     return;
   }
 
