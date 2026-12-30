@@ -3,124 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mitutoyo CNC</title>
+<title>Mitutoyo CNC Generator (S / A / B)</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; }
-  .header-bar { display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-  .header-bar h1 { margin: 0; font-size: 1.25rem; color: #0369a1; }
-  .header-bar span { font-size: 0.85rem; color: #475569; }
-
-  /* Glavni raspored: lijevo polja, desno fiksni nacrt */
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 14px; }
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; }
+  .top-bar h1 { margin: 0; font-size: 1.2rem; color: #0369a1; }
+  .prog-tabs { display: flex; gap: 8px; }
+  .prog-tab { background: #e2e8f0; border: 2px solid #cbd5e1; color: #334155; padding: 8px 22px; border-radius: 6px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+  .prog-tab.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
   .main-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
   @media (max-width: 980px) { .main-layout { grid-template-columns: 1fr; } }
-
   .left-panel { display: flex; flex-direction: column; gap: 12px; }
   .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-
-  .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
   .card h2 { margin: 0 0 10px 0; font-size: 0.98rem; color: #0369a1; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
-
   .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
   .type-btn { background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 7px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
   .type-btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; }
-
   .row { display: grid; grid-template-columns: 1.55fr 1fr 0.78fr 0.78fr; gap: 5px; align-items: center; margin-bottom: 6px; font-size: 0.84rem; }
   .row.head { font-weight: 700; color: #64748b; font-size: 0.72rem; text-transform: uppercase; margin-bottom: 4px; }
   .row label { color: #1e293b; font-weight: 500; }
-
-  input.num-field, input.text-field {
-    width: 100%; background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a;
-    padding: 5px 7px; border-radius: 4px; font-size: 0.88rem; font-weight: 600;
-    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-  }
-  input.num-field:focus, input.text-field:focus {
-    outline: none; background: #ffffff; border-color: #0284c7;
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
-  }
-
+  input.num-field, input.text-field { width: 100%; background: #f8fafc; border: 1px solid #94a3b8; color: #0f172a; padding: 5px 7px; border-radius: 4px; font-size: 0.88rem; font-weight: 600; }
+  input.num-field:focus, input.text-field:focus { outline: none; background: #ffffff; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22); }
   .footer-bar { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .footer-bar input.text-field { width: 220px; }
-
   button.action { background: #0284c7; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
   button.action:hover { background: #0369a1; }
   button.secondary { background: #475569; }
-  button.secondary:hover { background: #334155; }
-
-  /* Desni panel: fiksni nacrt i pregled izlaza */
-  .right-panel { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .drawing-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .right-panel { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .drawing-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; }
   .drawing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .drawing-header h2 { margin: 0; font-size: 0.98rem; color: #0369a1; }
   .drawing-box img { max-width: 100%; max-height: 430px; border-radius: 5px; border: 1px solid #e2e8f0; background: #f8fafc; object-fit: contain; }
   .file-label { background: #e2e8f0; color: #1e293b; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
-  .file-label:hover { background: #cbd5e1; }
-
   pre { background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 8px; max-height: 220px; overflow-y: auto; font-size: 0.82rem; color: #4ade80; margin: 0; }
 </style>
 </head>
 <body>
-
-<div class="header-bar">
-  <h1>Mitutoyo CNC Parametara</h1>
-  <span>Tipke <b>Tab</b> ili <b>Enter</b> prebacuju na sljedeću kućicu</span>
+<div class="top-bar">
+  <h1>Mitutoyo CNC Generator</h1>
+  <div class="prog-tabs">
+    <button type="button" id="tabS" class="prog-tab active" tabindex="-1" onclick="odaberiProgram('S')">Program S</button>
+    <button type="button" id="tabA" class="prog-tab" tabindex="-1" onclick="odaberiProgram('A')">Program A</button>
+    <button type="button" id="tabB" class="prog-tab" tabindex="-1" onclick="odaberiProgram('B')">Program B</button>
+  </div>
+  <span style="font-size:0.82rem; color:#475569;"><b>Tab</b> / <b>Enter</b> = sljedeće polje</span>
 </div>
-
 <div class="main-layout">
-  <!-- LIJEVI PANEL: UNOS MJERA -->
   <div class="left-panel">
-    <div class="cards-grid">
 
-      <!-- KARTICA 1 -->
+    <!-- PROGRAM S -->
+    <div id="sekcijaS" class="cards-grid">
       <div class="card">
-        <h2>1. Gornji koordinatni dio</h2>
-        <div class="type-switch">
-          <button type="button" id="btnTip1" class="type-btn" tabindex="-1" onclick="postaviTip('1')">1 - Konus (3 kruga)</button>
-          <button type="button" id="btnTip2" class="type-btn active" tabindex="-1" onclick="postaviTip('2')">2 - Cilindar</button>
-        </div>
+        <h2>S – Konus (3 kruga) i Dno</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Promjer konusa</label><input class="num-field" id="s_promjer_konusa" value="0"><span></span><span></span></div>
+        <div class="row"><label>Visina konusa (0)</label><input class="num-field" id="s_dk" value="0"><input class="num-field" id="s_dk_p" value="0"><input class="num-field" id="s_dk_m" value="0"></div>
+        <div class="row"><label>Visina konusa 2</label><input class="num-field" id="s_visina_konusa2" value="0"><span></span><span></span></div>
+        <div class="row"><label>Promjer dna konusa</label><input class="num-field" id="s_cd" value="0"><input class="num-field" id="s_cd_p" value="0"><input class="num-field" id="s_cd_m" value="0"></div>
+      </div>
+      <div class="card">
+        <h2>S – Fazona i Vrat</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Duljina fazone</label><input class="num-field" id="s_df" value="0"><input class="num-field" id="s_df_p" value="0"><input class="num-field" id="s_df_m" value="0"></div>
+        <div class="row"><label>Promjer vrata</label><input class="num-field" id="s_cv" value="0"><input class="num-field" id="s_cv_p" value="0"><input class="num-field" id="s_cv_m" value="0"></div>
+        <div class="row"><label>Ravnina na vratu</label><input class="num-field" id="s_ravnina_vrat" value="0"><span></span><span></span></div>
+      </div>
+    </div>
 
+    <!-- PROGRAM A -->
+    <div id="sekcijaA" class="cards-grid" style="display:none;">
+      <div class="card">
+        <h2>A – Cilindar i Konus</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Promjer cilindra</label><input class="num-field" id="a_promjer_cilindra" value="0"><span></span><span></span></div>
+        <div class="row"><label>Visina cilindra</label><input class="num-field" id="a_visina_cilindra" value="0"><span></span><span></span></div>
+        <div class="row"><label>Visina konusa (0)</label><input class="num-field" id="a_dk" value="0"><input class="num-field" id="a_dk_p" value="0"><input class="num-field" id="a_dk_m" value="0"></div>
+        <div class="row"><label>Promjer dna konusa</label><input class="num-field" id="a_cd" value="0"><input class="num-field" id="a_cd_p" value="0"><input class="num-field" id="a_cd_m" value="0"></div>
+      </div>
+      <div class="card">
+        <h2>A – Fazona i Vrat</h2>
+        <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
+        <div class="row"><label>Duljina fazone</label><input class="num-field" id="a_df" value="0"><input class="num-field" id="a_df_p" value="0"><input class="num-field" id="a_df_m" value="0"></div>
+        <div class="row"><label>Promjer vrata</label><input class="num-field" id="a_cv" value="0"><input class="num-field" id="a_cv_p" value="0"><input class="num-field" id="a_cv_m" value="0"></div>
+        <div class="row"><label>Ravnina na vratu</label><input class="num-field" id="a_ravnina_vrat" value="0"><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- PROGRAM B -->
+    <div id="sekcijaB" class="cards-grid" style="display:none;">
+      <div class="card">
+        <h2>B – 1. Gornji koordinatni dio</h2>
+        <div class="type-switch">
+          <button type="button" id="btnTip1" class="type-btn" tabindex="-1" onclick="postaviTipB('1')">1 - Konus (3 kruga)</button>
+          <button type="button" id="btnTip2" class="type-btn active" tabindex="-1" onclick="postaviTipB('2')">2 - Cilindar</button>
+        </div>
         <div id="poljaTip1" style="display:none;">
           <div class="row head"><span>Konus (3 kruga)</span><span>Nazivno</span><span></span><span></span></div>
-          <div class="row"><label>Promjer konusa</label><input class="num-field" id="promjer_konusa" value="0"><span></span><span></span></div>
-          <div class="row"><label>Visina konusa 2</label><input class="num-field" id="visina_konusa2" value="0"><span></span><span></span></div>
+          <div class="row"><label>Promjer konusa</label><input class="num-field" id="b_promjer_konusa" value="0"><span></span><span></span></div>
+          <div class="row"><label>Visina konusa 2</label><input class="num-field" id="b_visina_konusa2" value="0"><span></span><span></span></div>
         </div>
-
         <div id="poljaTip2">
           <div class="row head"><span>Cilindar</span><span>Nazivno</span><span></span><span></span></div>
-          <div class="row"><label>Promjer cilindra</label><input class="num-field" id="promjer_cilindra" value="55.1"><span></span><span></span></div>
-          <div class="row"><label>Visina cilindra</label><input class="num-field" id="visina_cilindra" value="10"><span></span><span></span></div>
+          <div class="row"><label>Promjer cilindra</label><input class="num-field" id="b_promjer_cilindra" value="55.1"><span></span><span></span></div>
+          <div class="row"><label>Visina cilindra</label><input class="num-field" id="b_visina_cilindra" value="10"><span></span><span></span></div>
         </div>
-
         <div class="row head" style="margin-top:8px;"><span>Zajedničko</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-        <div class="row"><label>Visina konusa</label><input class="num-field" id="ukupna_visina_konusa" value="20"><input class="num-field" id="tol_dk_plus" value="0.02"><input class="num-field" id="tol_dk_minus" value="0"></div>
-        <div class="row"><label>Promjer dna konusa</label><input class="num-field" id="promjer_dna" value="25"><input class="num-field" id="tol_cd_plus" value="0.03"><input class="num-field" id="tol_cd_minus" value="0"></div>
+        <div class="row"><label>Visina konusa (0)</label><input class="num-field" id="b_dk" value="20"><input class="num-field" id="b_dk_p" value="0"><input class="num-field" id="b_dk_m" value="0"></div>
+        <div class="row"><label>Promjer dna konusa</label><input class="num-field" id="b_cd" value="25"><input class="num-field" id="b_cd_p" value="0.03"><input class="num-field" id="b_cd_m" value="0.03"></div>
       </div>
 
-      <!-- KARTICA 2 -->
       <div class="card">
-        <h2>2. Fazone i Vrat</h2>
+        <h2>B – 2. Fazone i Vrat</h2>
         <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-        <div class="row"><label>Duljina fazone</label><input class="num-field" id="fazona" value="65.5"><input class="num-field" id="tol_df_plus" value="0.05"><input class="num-field" id="tol_df_minus" value="0.05"></div>
-        <div class="row"><label>Fazona 1 (Ø)</label><input class="num-field" id="fazona1" value="28.5"><input class="num-field" id="tol_ch6_plus" value="0.05"><input class="num-field" id="tol_ch6_minus" value="0.05"></div>
-        <div class="row"><label>Fazona 1 (udalj.)</label><input class="num-field" id="fazona1_y" value="7"><span></span><span></span></div>
-        <div class="row"><label>Fazona 2 (Ø)</label><input class="num-field" id="fazona2" value="25.5"><input class="num-field" id="tol_ch7_plus" value="0.05"><input class="num-field" id="tol_ch7_minus" value="0.05"></div>
-        <div class="row"><label>Fazona 2 (udalj.)</label><input class="num-field" id="fazona2_y" value="25.5"><span></span><span></span></div>
-        <div class="row"><label>Fazona 3 (Ø)</label><input class="num-field" id="fazona3" value="26.5"><input class="num-field" id="tol_ch8_plus" value="0.05"><input class="num-field" id="tol_ch8_minus" value="0.05"></div>
-        <div class="row"><label>Fazona 3 (udalj.)</label><input class="num-field" id="fazona3_y" value="44"><span></span><span></span></div>
-        <div class="row"><label>Promjer vrata</label><input class="num-field" id="promjer_vrata" value="24.3"><input class="num-field" id="tol_cv_plus" value="0.02"><input class="num-field" id="tol_cv_minus" value="0.02"></div>
-        <div class="row"><label>Ravnina na vratu</label><input class="num-field" id="ravnina_vrat" value="2"><span></span><span></span></div>
+        <div class="row"><label>Duljina fazone</label><input class="num-field" id="b_df" value="65.5"><input class="num-field" id="b_df_p" value="0.05"><input class="num-field" id="b_df_m" value="0.05"></div>
+        <div class="row"><label>Fazona 1 (Ø)</label><input class="num-field" id="b_ch6" value="28.5"><input class="num-field" id="b_ch6_p" value="0.05"><input class="num-field" id="b_ch6_m" value="0.05"></div>
+        <div class="row"><label>Fazona 1 (udalj.)</label><input class="num-field" id="b_chf6y" value="7"><span></span><span></span></div>
+        <div class="row"><label>Fazona 2 (Ø)</label><input class="num-field" id="b_ch7" value="25.5"><input class="num-field" id="b_ch7_p" value="0.05"><input class="num-field" id="b_ch7_m" value="0.05"></div>
+        <div class="row"><label>Fazona 2 (udalj.)</label><input class="num-field" id="b_chf7y" value="25.5"><span></span><span></span></div>
+        <div class="row"><label>Fazona 3 (Ø)</label><input class="num-field" id="b_ch8" value="26.5"><input class="num-field" id="b_ch8_p" value="0.05"><input class="num-field" id="b_ch8_m" value="0.05"></div>
+        <div class="row"><label>Fazona 3 (udalj.)</label><input class="num-field" id="b_chf8y" value="44"><span></span><span></span></div>
+        <div class="row"><label>Promjer vrata</label><input class="num-field" id="b_cv" value="25"><input class="num-field" id="b_cv_p" value="0.02"><input class="num-field" id="b_cv_m" value="0.02"></div>
+        <div class="row"><label>Ravnina na vratu</label><input class="num-field" id="b_ravnina_vrat" value="2"><span></span><span></span></div>
       </div>
 
-      <!-- KARTICA 3 -->
       <div class="card">
-        <h2>3. Prizma (Donji dio)</h2>
+        <h2>B – 3. Prizma (Donji dio)</h2>
         <div class="row head"><span>Mjera</span><span>Nazivno</span><span>Tol +</span><span>Tol -</span></div>
-        <div class="row"><label>Ø cilindra prizme</label><input class="num-field" id="prizma_fi" value="62.65"><input class="num-field" id="tol_cp_plus" value="0.01"><input class="num-field" id="tol_cp_minus" value="0.02"></div>
-        <div class="row"><label>Visina prizme</label><input class="num-field" id="visina2" value="8.75"><input class="num-field" id="tol_vp2_plus" value="0.01"><input class="num-field" id="tol_vp2_minus" value="0.01"></div>
-        <div class="row"><label>Visina 2 prizme</label><input class="num-field" id="visina3" value="14.28"><input class="num-field" id="tol_vp3_plus" value="0.02"><input class="num-field" id="tol_vp3_minus" value="0.02"></div>
-        <div class="row"><label>Visina 3 prizme</label><input class="num-field" id="visina4" value="15.85"><input class="num-field" id="tol_vp4_plus" value="0.04"><input class="num-field" id="tol_vp4_minus" value="0.04"></div>
-        <div class="row"><label>Ø između konusa i ravnine 3</label><input class="num-field" id="promjer_rav3" value="77.8"><span></span><span></span></div>
-        <div class="row"><label>Ø ispod vrat  za ravninu 4</label><input class="num-field" id="promjer_rav4" value="42"><span></span><span></span></div>
+        <div class="row"><label>Ø cilindra prizme</label><input class="num-field" id="b_cp" value="62.65"><input class="num-field" id="b_cp_p" value="0.01"><input class="num-field" id="b_cp_m" value="0.02"></div>
+        <div class="row"><label>Visina 2 prizme</label><input class="num-field" id="b_vp2" value="8.75"><input class="num-field" id="b_vp2_p" value="0.01"><input class="num-field" id="b_vp2_m" value="0.01"></div>
+        <div class="row"><label>Visina 3 prizme</label><input class="num-field" id="b_vp3" value="14.28"><input class="num-field" id="b_vp3_p" value="0.02"><input class="num-field" id="b_vp3_m" value="0.02"></div>
+        <div class="row"><label>Visina 4 prizme</label><input class="num-field" id="b_vp4" value="15.85"><input class="num-field" id="b_vp4_p" value="0.04"><input class="num-field" id="b_vp4_m" value="0.04"></div>
+        <div class="row"><label>Unut. Ø ravnine 3</label><input class="num-field" id="b_rav3" value="77.8"><span></span><span></span></div>
+        <div class="row"><label>Ø ravnine 4</label><input class="num-field" id="b_rav4" value="42"><span></span><span></span></div>
       </div>
     </div>
 
@@ -136,26 +152,22 @@
     </div>
   </div>
 
-  <!-- DESNI PANEL: FIKSNI NACRT I PREGLED -->
   <div class="right-panel">
     <div class="drawing-box">
       <div class="drawing-header">
-        <h2>Referentni nacrt</h2>
-        <label class="file-label" tabindex="-1">
-          Promijeni sliku
-          <input type="file" accept="image/*" style="display:none" tabindex="-1" onchange="ucitajSliku(event)">
-        </label>
+        <h2 id="naslovNacrta">Referentni nacrt – Program S</h2>
+        <label class="file-label" tabindex="-1">Promijeni sliku<input type="file" accept="image/*" style="display:none" tabindex="-1" onchange="ucitajSliku(event)"></label>
       </div>
-      <img id="slikaNacrta" src="nacrt.png" alt="Dodajte sliku nacrt.png u repozitorij ili kliknite 'Promijeni sliku'">
+      <img id="slikaNacrta" src="nacrt_S.png" alt="Dodajte nacrt_S.png, nacrt_A.png i nacrt_B.png u repozitorij ili kliknite 'Promijeni sliku'">
     </div>
-
     <pre id="pregled">Ovdje će se prikazati generirani parametri za stroj...</pre>
   </div>
 </div>
-<script>
-let odabirTipa = '2';
 
-// Automatsko oznacavanje teksta pri ulasku (Tab ili klik) + Enter prebacuje u sljedecu kucicu
+<script>
+let aktivniProgram = 'S';
+let tipB = '2';
+
 document.addEventListener('DOMContentLoaded', () => {
   const polja = Array.from(document.querySelectorAll('input.num-field, input.text-field'));
   polja.forEach((el) => {
@@ -165,18 +177,26 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const vidljiva = polja.filter(p => p.offsetParent !== null);
         const idx = vidljiva.indexOf(el);
-        if (idx > -1 && idx < vidljiva.length - 1) {
-          vidljiva[idx + 1].focus();
-        } else if (idx === vidljiva.length - 1) {
-          generiraj(false);
-        }
+        if (idx > -1 && idx < vidljiva.length - 1) vidljiva[idx + 1].focus();
+        else if (idx === vidljiva.length - 1) generiraj(false);
       }
     });
   });
 });
 
-function postaviTip(tip) {
-  odabirTipa = tip;
+function odaberiProgram(prog) {
+  aktivniProgram = prog;
+  ['S', 'A', 'B'].forEach(p => {
+    document.getElementById('tab' + p).classList.toggle('active', p === prog);
+    document.getElementById('sekcija' + p).style.display = (p === prog) ? 'grid' : 'none';
+  });
+  document.getElementById('naslovNacrta').textContent = `Referentni nacrt – Program ${prog}`;
+  document.getElementById('slikaNacrta').src = `nacrt_${prog}.png`;
+  document.getElementById('pregled').textContent = `Odabran Program ${prog}. Kliknite "Prikaži izračun" ili "Preuzmi"...`;
+}
+
+function postaviTipB(tip) {
+  tipB = tip;
   document.getElementById('btnTip1').classList.toggle('active', tip === '1');
   document.getElementById('btnTip2').classList.toggle('active', tip === '2');
   document.getElementById('poljaTip1').style.display = (tip === '1') ? 'block' : 'none';
@@ -185,9 +205,7 @@ function postaviTip(tip) {
 
 function ucitajSliku(event) {
   const file = event.target.files[0];
-  if (file) {
-    document.getElementById('slikaNacrta').src = URL.createObjectURL(file);
-  }
+  if (file) document.getElementById('slikaNacrta').src = URL.createObjectURL(file);
 }
 
 function val(id) {
@@ -200,61 +218,128 @@ function fmt(n) {
   return Number(n.toFixed(6));
 }
 
-function generiraj(preuzmi) {
-  const naziv = document.getElementById('naziv').value.trim();
-  if (preuzmi && (!naziv || /[\\/:*?"<>|]/.test(naziv))) {
-    alert("Unesite ispravan naziv radnog naloga (bez znakova \\ / : * ? \" < > |)!");
-    document.getElementById('naziv').focus();
-    return;
-  }
+function izracunajS() {
+  const promjer_konusa = val('s_promjer_konusa');
+  const dk = val('s_dk'), dkmax = val('s_dk_p'), dkmin = -val('s_dk_m');
+  const visina_konusa2 = val('s_visina_konusa2');
+  const cd = val('s_cd'), cdmax = val('s_cd_p'), cdmin = -val('s_cd_m');
+  const df = val('s_df'), dfmax = val('s_df_p'), dfmin = -val('s_df_m');
+  const cv = val('s_cv'), cvmax = val('s_cv_p'), cvmin = -val('s_cv_m');
+  const ravnina_vrat = val('s_ravnina_vrat');
 
-  const dk = val('ukupna_visina_konusa');
-  const dkmax = val('tol_dk_plus'), dkmin = -val('tol_dk_minus');
-  const cd = val('promjer_dna');
-  const cdmax = val('tol_cd_plus'), cdmin = -val('tol_cd_minus');
+  const ch2 = promjer_konusa + 1;
+  const c1y = -(dk - visina_konusa2 - 3);
+  const c3y = c1y / 3;
+  const c2y = c3y * 2;
+  const lx = -(ch2 / 2 + 10);
+  const ly = -(dk - 8);
+  const ll = -(lx * 2);
+  const p1z = -(ch2 / 2 + 8);
+  const conty = -(dk + 3);
+  const contz = -(cd / 2);
+  const contey = -(dk - 2);
+  const p2y = -(df + dk + 1);
+  const p2z = -(cv / 2 + 3);
+  const dcz1 = p1z + 3;
+  const dcz2 = p1z + 0.5;
+  const c5y = ravnina_vrat / 2;
 
-  let gornjeLinije = [];
-  let p1z = 0;
+  return [
+    `NOPC1= 11`, `CH1= ${fmt(promjer_konusa)}`, `C1X= 0`, `C1Y= ${fmt(c1y)}`, `C1Z= 0`, `SA1= 105`, `SE1= 255`,
+    `NOPC2= 11`, `CH2= ${fmt(ch2)}`, `C2X= 0`, `C2Y= ${fmt(c2y)}`, `C2Z= 0`, `SA2= 105`, `SE2= 255`,
+    `NOPC3= 11`, `CH3= ${fmt(ch2)}`, `C3X= 0`, `C3Y= ${fmt(c3y)}`, `C3Z= 0`, `SA3= 105`, `SE3= 255`,
+    `NOPL= 2`, `LX= ${fmt(lx)}`, `LL= ${fmt(ll)}`, `LY= ${fmt(ly)}`, `LZ= 1`, `LA= 90`,
+    `P1X= 0`, `P1Y= 1`, `P1Z= ${fmt(p1z)}`, `DP1X= 90`, `DP1Y= 180`, `DP1Z= 90`,
+    `CONTX= 0`, `CONTY= ${fmt(conty)}`, `CONTZ= ${fmt(contz)}`, `CONTEY= ${fmt(contey)}`, `CONTEZ= ${fmt(p1z)}`, `SKORDX= 90`, `SKORDY= 90`, `SKORDZ= 180`,
+    `DCZ1= ${fmt(dcz1)}`, `DCZ2= ${fmt(dcz2)}`,
+    `P2X= 0`, `P2Y= ${fmt(p2y)}`, `P2Z= ${fmt(p2z)}`, `DP2X= 90`, `DP2Y= 0`, `DP2Z= 90`,
+    `NOPC5= 11`, `CH5= ${fmt(cv)}`, `C5X= 0`, `C5Y= ${fmt(c5y)}`, `C5Z= 0`, `SA5= 100`, `SE5= 260`,
+    `CD= ${fmt(cd)}`, `CDMAX= ${fmt(cdmax)}`, `CDMIN= ${fmt(cdmin)}`,
+    `CV= ${fmt(cv)}`, `CVMAX= ${fmt(cvmax)}`, `CVMIN= ${fmt(cvmin)}`,
+    `DK= ${fmt(dk)}`, `DKMAX= ${fmt(dkmax)}`, `DKMIN= ${fmt(dkmin)}`,
+    `DF= ${fmt(df)}`, `DFMAX= ${fmt(dfmax)}`, `DFMIN= ${fmt(dfmin)}`
+  ];
+}
 
-  if (odabirTipa === '1') {
-    const promjer_konusa = val('promjer_konusa');
-    const visina_konusa2 = val('visina_konusa2');
+function izracunajA() {
+  const promjer_cilindra = val('a_promjer_cilindra');
+  const visina_cilindra = val('a_visina_cilindra');
+  const dk = val('a_dk'), dkmax = val('a_dk_p'), dkmin = -val('a_dk_m');
+  const cd = val('a_cd'), cdmax = val('a_cd_p'), cdmin = -val('a_cd_m');
+  const df = val('a_df'), dfmax = val('a_df_p'), dfmin = -val('a_df_m');
+  const cv = val('a_cv'), cvmax = val('a_cv_p'), cvmin = -val('a_cv_m');
+  const ravnina_vrat = val('a_ravnina_vrat');
+
+  const p1z = -(promjer_cilindra / 2 - 3);
+  const c1k = visina_cilindra - 5;
+  const lx = -(cd / 2 + 10);
+  const ly = -(dk - 5);
+  const ll = -(lx * 2);
+  const conty = -(dk + 3);
+  const contz = -(cd / 2);
+  const contey = -(dk - 2);
+  const p2y = -(df + dk + 1);
+  const p2z = -(cv / 2 + 3);
+  const dcz1 = p1z + 2.5;
+  const dcz2 = p1z + 0.5;
+  const c5y = ravnina_vrat / 2;
+
+  return [
+    `NOPCI1= 27`, `CH1= ${fmt(promjer_cilindra)}`, `ST= 3`, `C1X= 0`, `C1Y= 3`, `C1Z= 0`, `C1K= ${fmt(c1k)}`, `SA1= 100`, `SE1= 260`,
+    `NOPL= 2`, `LX= ${fmt(lx)}`, `LL= ${fmt(ll)}`, `LY= ${fmt(ly)}`, `LZ= 1`, `LA= 90`,
+    `P1X= 0`, `P1Y= 1`, `P1Z= ${fmt(p1z)}`, `DP1X= 90`, `DP1Y= 180`, `DP1Z= 90`,
+    `CONTX= 0`, `CONTY= ${fmt(conty)}`, `CONTZ= ${fmt(contz)}`, `CONTEY= ${fmt(contey)}`, `CONTEZ= ${fmt(p1z)}`, `SKORDX= 90`, `SKORDY= 90`, `SKORDZ= 180`,
+    `DCZ1= ${fmt(dcz1)}`, `DCZ2= ${fmt(dcz2)}`,
+    `P2X= 0`, `P2Y= ${fmt(p2y)}`, `P2Z= ${fmt(p2z)}`, `DP2X= 90`, `DP2Y= 0`, `DP2Z= 90`,
+    `NOPC5= 11`, `CH5= ${fmt(cv)}`, `C5X= 0`, `C5Y= ${fmt(c5y)}`, `C5Z= 0`, `SA5= 100`, `SE5= 260`,
+    `CD= ${fmt(cd)}`, `CDMAX= ${fmt(cdmax)}`, `CDMIN= ${fmt(cdmin)}`,
+    `CV= ${fmt(cv)}`, `CVMAX= ${fmt(cvmax)}`, `CVMIN= ${fmt(cvmin)}`,
+    `DK= ${fmt(dk)}`, `DKMAX= ${fmt(dkmax)}`, `DKMIN= ${fmt(dkmin)}`,
+    `DF= ${fmt(df)}`, `DFMAX= ${fmt(dfmax)}`, `DFMIN= ${fmt(dfmin)}`
+  ];
+}
+
+function izracunajB() {
+  const dk = val('b_dk'), dkmax = val('b_dk_p'), dkmin = -val('b_dk_m');
+  const cd = val('b_cd'), cdmax = val('b_cd_p'), cdmin = -val('b_cd_m');
+  let gornje = [], p1z = 0;
+
+  if (tipB === '1') {
+    const promjer_konusa = val('b_promjer_konusa');
+    const visina_konusa2 = val('b_visina_konusa2');
     const ch2 = promjer_konusa + 1;
     const c1y = -(dk - visina_konusa2 - 3);
     const c2y = c1y * 0.66;
     const c3y = c1y * 0.33;
     p1z = -(ch2 / 2 + 8);
-
-    gornjeLinije = [
+    gornje = [
       `NOPC1= 11`, `CH1= ${fmt(promjer_konusa)}`, `C1X= 0`, `C1Y= ${fmt(c1y)}`, `C1Z= 0`, `SA1= 100`, `SE1= 260`,
       `NOPC2= 11`, `CH2= ${fmt(ch2)}`, `C2X= 0`, `C2Y= ${fmt(c2y)}`, `C2Z= 0`, `SA2= 100`, `SE2= 260`,
       `NOPC3= 11`, `CH3= ${fmt(ch2)}`, `C3X= 0`, `C3Y= ${fmt(c3y)}`, `C3Z= 0`, `SA3= 100`, `SE3= 260`
     ];
   } else {
-    const promjer_cilindra = val('promjer_cilindra');
-    const visina_cilindra = val('visina_cilindra');
+    const promjer_cilindra = val('b_promjer_cilindra');
+    const visina_cilindra = val('b_visina_cilindra');
     const c1k = visina_cilindra - 5;
     p1z = -(promjer_cilindra / 2 - 3);
-
-    gornjeLinije = [
+    gornje = [
       `NOPCI1= 27`, `CH1= ${fmt(promjer_cilindra)}`, `ST= 3`, `C1X= 0`, `C1Y= 3`, `C1Z= 0`, `C1K= ${fmt(c1k)}`, `SA1= 100`, `SE1= 260`
     ];
   }
 
-  const df = val('fazona');
-  const dfmax = val('tol_df_plus'), dfmin = -val('tol_df_minus');
-  const ch6 = val('fazona1'), ch6max = val('tol_ch6_plus'), ch6min = -val('tol_ch6_minus'), chf6y = val('fazona1_y');
-  const ch7 = val('fazona2'), ch7max = val('tol_ch7_plus'), ch7min = -val('tol_ch7_minus'), chf7y = val('fazona2_y');
-  const ch8 = val('fazona3'), ch8max = val('tol_ch8_plus'), ch8min = -val('tol_ch8_minus'), chf8y = val('fazona3_y');
-  const cv = val('promjer_vrata'), cvmax = val('tol_cv_plus'), cvmin = -val('tol_cv_minus');
-  const ravnina_vrat = val('ravnina_vrat');
+  const df = val('b_df'), dfmax = val('b_df_p'), dfmin = -val('b_df_m');
+  const ch6 = val('b_ch6'), ch6max = val('b_ch6_p'), ch6min = -val('b_ch6_m'), chf6y = val('b_chf6y');
+  const ch7 = val('b_ch7'), ch7max = val('b_ch7_p'), ch7min = -val('b_ch7_m'), chf7y = val('b_chf7y');
+  const ch8 = val('b_ch8'), ch8max = val('b_ch8_p'), ch8min = -val('b_ch8_m'), chf8y = val('b_chf8y');
+  const cv = val('b_cv'), cvmax = val('b_cv_p'), cvmin = -val('b_cv_m');
+  const ravnina_vrat = val('b_ravnina_vrat');
 
-  const cp = val('prizma_fi'), cpmax = val('tol_cp_plus'), cpmin = -val('tol_cp_minus');
-  const vp2 = val('visina2'), vp2max = val('tol_vp2_plus'), vp2min = -val('tol_vp2_minus');
-  const vp3 = val('visina3'), vp3max = val('tol_vp3_plus'), vp3min = -val('tol_vp3_minus');
-  const vp4 = val('visina4'), vp4max = val('tol_vp4_plus'), vp4min = -val('tol_vp4_minus');
-  const promjer_rav3 = val('promjer_rav3');
-  const promjer_rav4 = val('promjer_rav4');
+  const cp = val('b_cp'), cpmax = val('b_cp_p'), cpmin = -val('b_cp_m');
+  const vp2 = val('b_vp2'), vp2max = val('b_vp2_p'), vp2min = -val('b_vp2_m');
+  const vp3 = val('b_vp3'), vp3max = val('b_vp3_p'), vp3min = -val('b_vp3_m');
+  const vp4 = val('b_vp4'), vp4max = val('b_vp4_p'), vp4min = -val('b_vp4_m');
+  const promjer_rav3 = val('b_rav3');
+  const promjer_rav4 = val('b_rav4');
 
   const lx = -(cd / 2 + 10);
   const ly = -(dk - 5);
@@ -285,8 +370,8 @@ function generiraj(preuzmi) {
   const rav4z1 = -(promjer_rav4 / 2) + 3;
   const rav4z2 = rav4z1 + 2;
 
-  const linije = [
-    ...gornjeLinije,
+  return [
+    ...gornje,
     `NOPL= 2`, `LX= ${fmt(lx)}`, `LL= ${fmt(ll)}`, `LY= ${fmt(ly)}`, `LZ= 1`, `LA= 90`,
     `P1X= 0`, `P1Y= 1`, `P1Z= ${fmt(p1z)}`, `DP1X= 90`, `DP1Y= 180`, `DP1Z= 90`,
     `CONTX= 0`, `CONTY= ${fmt(conty)}`, `CONTZ= ${fmt(contz)}`, `CONTEY= ${fmt(contey)}`, `CONTEZ= ${fmt(p1z)}`, `SKORDX= 90`, `SKORDY= 90`, `SKORDZ= 180`,
@@ -306,14 +391,28 @@ function generiraj(preuzmi) {
     `CV= ${fmt(cv)}`, `CVMAX= ${fmt(cvmax)}`, `CVMIN= ${fmt(cvmin)}`,
     `DK= ${fmt(dk)}`, `DKMAX= ${fmt(dkmax)}`, `DKMIN= ${fmt(dkmin)}`,
     `DF= ${fmt(df)}`, `DFMAX= ${fmt(dfmax)}`, `DFMIN= ${fmt(dfmin)}`,
-    `CH6= ${fmt(ch6)}`, `CH6MAX= ${fmt(ch6max)}`, `CH6MIN= ${fmt(ch6min)}`,
-    `CH7= ${fmt(ch7)}`, `CH7MAX= ${fmt(ch7max)}`, `CH7MIN= ${fmt(ch7min)}`,
-    `CH8= ${fmt(ch8)}`, `CH8MAX= ${fmt(ch8max)}`, `CH8MIN= ${fmt(ch8min)}`,
+    `CH6MAX= ${fmt(ch6max)}`, `CH6MIN= ${fmt(ch6min)}`,
+    `CH7MAX= ${fmt(ch7max)}`, `CH7MIN= ${fmt(ch7min)}`,
+    `CH8MAX= ${fmt(ch8max)}`, `CH8MIN= ${fmt(ch8min)}`,
     `CP= ${fmt(cp)}`, `CPMAX= ${fmt(cpmax)}`, `CPMIN= ${fmt(cpmin)}`,
     `VP2= ${fmt(vp2)}`, `VP2MAX= ${fmt(vp2max)}`, `VP2MIN= ${fmt(vp2min)}`,
     `VP3= ${fmt(vp3)}`, `VP3MAX= ${fmt(vp3max)}`, `VP3MIN= ${fmt(vp3min)}`,
     `VP4= ${fmt(vp4)}`, `VP4MAX= ${fmt(vp4max)}`, `VP4MIN= ${fmt(vp4min)}`
   ];
+}
+
+function generiraj(preuzmi) {
+  const naziv = document.getElementById('naziv').value.trim();
+  if (preuzmi && (!naziv || /[\\/:*?"<>|]/.test(naziv))) {
+    alert("Unesite ispravan naziv radnog naloga (bez znakova \\ / : * ? \" < > |)!");
+    document.getElementById('naziv').focus();
+    return;
+  }
+
+  let linije = [];
+  if (aktivniProgram === 'S') linije = izracunajS();
+  if (aktivniProgram === 'A') linije = izracunajA();
+  if (aktivniProgram === 'B') linije = izracunajB();
 
   const rezultat = linije.join('\r\n');
   document.getElementById('pregled').textContent = rezultat;
