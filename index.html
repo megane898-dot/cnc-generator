@@ -6,9 +6,20 @@
 <title>Mitutoyo CNC Generator (S / A / B)</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 14px; }
+    body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: #0f172a;
+    margin: 0;
+    padding: 14px;
+    /* Pozadinska slika s blagim bijelim slojem da tekst ostane oštar */
+    background: linear-gradient(rgba(241, 245, 249, 0.75), rgba(241, 245, 249, 0.75)),
+                url('pozadina.jpg') no-repeat center center fixed;
+    background-size: cover;
+  }
   .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; }
   .top-bar h1 { margin: 0; font-size: 1.2rem; color: #0369a1; }
+  .brand-area { display: flex; align-items: center; gap: 12px; }
+  .brand-logo { height: 42px; width: auto; object-fit: contain; }
   .prog-tabs { display: flex; gap: 8px; }
   .prog-tab { background: #e2e8f0; border: 2px solid #cbd5e1; color: #334155; padding: 8px 22px; border-radius: 6px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
   .prog-tab.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
@@ -42,7 +53,10 @@
 </head>
 <body>
 <div class="top-bar">
-  <h1>Mitutoyo CNC Generator</h1>
+  <div class="brand-area">
+    <img src="logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+    <h1>Mitutoyo CNC Generator</h1>
+  </div>
   <div class="prog-tabs">
     <button type="button" id="tabS" class="prog-tab active" tabindex="-1" onclick="odaberiProgram('S')">Program S</button>
     <button type="button" id="tabA" class="prog-tab" tabindex="-1" onclick="odaberiProgram('A')">Program A</button>
